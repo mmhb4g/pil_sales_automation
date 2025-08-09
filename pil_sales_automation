@@ -1,0 +1,760 @@
+app/src/main/java/com/example/pil_sales_automation/MainActivity.k
+package com.example.pil_sales_automation
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Surface
+import androidx.compose.material.Text
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            Surface(color = MaterialTheme.colors.background) {
+                Text("Welcome to Pil Sales Automation")
+            }
+        }
+    }
+}
+<manifest package="com.example.pil_sales_automation">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:name=".PilApplication"
+        android:allowBackup="true"
+        android:label="Pil Sales Automation"
+        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
+        <activity android:name="com.example.pil_sales_automation.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+package com.example.pil_sales_automation
+
+import android.app.Application
+import dagger.hilt.android.HiltAndroidApp
+
+@HiltAndroidApp
+class PilApplication : Application() {}
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'kotlin-kapt'
+    id 'dagger.hilt.android.plugin'
+}
+android {
+    namespace 'com.example.pil_sales_automation'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.example.pil_sales_automation"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "0.1"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { compose true }
+    composeOptions { kotlinCompilerExtensionVersion = '1.5.2' }
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.10"
+    implementation 'androidx.core:core-ktx:1.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
+    implementation 'androidx.activity:activity-compose:1.8.0'
+    implementation "androidx.compose.ui:ui:1.5.0"
+    implementation "androidx.compose.material:material:1.5.0"
+    implementation "androidx.compose.ui:ui-tooling-preview:1.5.0"
+
+    // Hilt
+    implementation "com.google.dagger:hilt-android:2.46.1"
+    kapt "com.google.dagger:hilt-compiler:2.46.1"
+
+    // Room
+    implementation 'androidx.room:room-runtime:2.6.1'
+    kapt 'androidx.room:room-compiler:2.6.1'
+    implementation 'androidx.room:room-ktx:2.6.1'
+
+    // Retrofit + OkHttp
+    implementation 'com.squareup.retrofit2:retrofit:2.9.0'
+    implementation 'com.squareup.retrofit2:converter-moshi:2.9.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.11.0'
+
+    // WorkManager
+    implementation 'androidx.work:work-runtime-ktx:2.8.1'
+
+    // Coil for images
+    implementation 'io.coil-kt:coil-compose:2.4.0'
+
+    // Compose navigation
+    implementation 'androidx.navigation:navigation-compose:2.7.0'
+
+    // Debug tooling
+    debugImplementation "androidx.compose.ui:ui-tooling:1.5.0"
+}
+package com.example.pil_sales_automation.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val Purple200 = Color(0xFFBB86FC)
+val Purple500 = Color(0xFF6200EE)
+val Purple700 = Color(0xFF3700B3)
+val Teal200 = Color(0xFF03DAC5)
+package com.example.pil_sales_automation.ui.theme
+
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.darkColors
+import androidx.compose.material.lightColors
+import androidx.compose.runtime.Composable
+
+private val DarkColorPalette = darkColors(
+    primary = Purple200,
+    primaryVariant = Purple700,
+    secondary = Teal200
+)
+
+private val LightColorPalette = lightColors(
+    primary = Purple500,
+    primaryVariant = Purple700,
+    secondary = Teal200
+)
+
+@Composable
+fun PilSalesAutomationTheme(
+    darkTheme: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    val colors = if (darkTheme) DarkColorPalette else LightColorPalette
+
+    MaterialTheme(
+        colors = colors,
+        typography = Typography,
+        shapes = Shapes,
+        content = content
+    )
+}
+package com.example.pil_sales_automation.ui.theme
+
+import androidx.compose.material.Typography
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+
+val Typography = Typography(
+    body1 = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp
+    )
+)
+package com.example.pil_sales_automation.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+
+@Composable
+fun MainScreen() {
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = "Welcome to Pil Sales Automation", style = MaterialTheme.typography.headlineMedium)
+    }
+}
+package com.example.pil_sales_automation.data.model
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "customers")
+data class Customer(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val name: String,
+    val phone: String,
+    val email: String
+)
+package com.example.pil_sales_automation.data.db
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import com.example.pil_sales_automation.data.model.Customer
+import com.example.pil_sales_automation.data.db.dao.CustomerDao
+
+@Database(entities = [Customer::class], version = 1)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun customerDao(): CustomerDao
+}
+package com.example.pil_sales_automation.data.db.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import com.example.pil_sales_automation.data.model.Customer
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface CustomerDao {
+    @Query("SELECT * FROM customers")
+    fun getAllCustomers(): Flow<List<Customer>>
+
+    @Insert
+    suspend fun insertCustomer(customer: Customer)
+}
+package com.example.pil_sales_automation.data.repository
+
+import com.example.pil_sales_automation.data.db.dao.CustomerDao
+import com.example.pil_sales_automation.data.model.Customer
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class CustomerRepository @Inject constructor(
+    private val customerDao: CustomerDao
+) {
+    fun getCustomers(): Flow<List<Customer>> = customerDao.getAllCustomers()
+
+    suspend fun addCustomer(customer: Customer) = customerDao.insertCustomer(customer)
+}
+package com.example.pil_sales_automation.di
+
+import android.content.Context
+import androidx.room.Room
+import com.example.pil_sales_automation.data.db.AppDatabase
+import com.example.pil_sales_automation.data.db.dao.CustomerDao
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext appContext: Context): AppDatabase {
+        return Room.databaseBuilder(
+            appContext,
+            AppDatabase::class.java,
+            "pil_sales_db"
+        ).build()
+    }
+
+    @Provides
+    fun provideCustomerDao(db: AppDatabase): CustomerDao {
+        return db.customerDao()
+    }
+}
+package com.example.pil_sales_automation.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pil_sales_automation.data.model.Customer
+import com.example.pil_sales_automation.data.repository.CustomerRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class CustomerViewModel @Inject constructor(
+    private val repository: CustomerRepository
+) : ViewModel() {
+
+    private val _customers = MutableStateFlow<List<Customer>>(emptyList())
+    val customers: StateFlow<List<Customer>> = _customers
+
+    init {
+        viewModelScope.launch {
+            repository.getCustomers().collect {
+                _customers.value = it
+            }
+        }
+    }
+
+    fun addCustomer(customer: Customer) {
+        viewModelScope.launch {
+            repository.addCustomer(customer)
+        }
+    }
+}
+package com.example.pil_sales_automation.ui.screen
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.Button
+import androidx.compose.material.Text
+import androidx.compose.material.TextField
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import com.example.pil_sales_automation.data.model.Customer
+import com.example.pil_sales_automation.ui.viewmodel.CustomerViewModel
+
+@Composable
+fun CustomerListScreen(viewModel: CustomerViewModel) {
+    val customers by viewModel.customers.collectAsState()
+
+    var name by remember { mutableStateOf("") }
+    var phone by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        TextField(value = name, onValueChange = { name = it }, label = { Text("Name") })
+        TextField(value = phone, onValueChange = { phone = it }, label = { Text("Phone") })
+        TextField(value = email, onValueChange = { email = it }, label = { Text("Email") })
+        Button(onClick = {
+            if(name.isNotBlank() && phone.isNotBlank()) {
+                viewModel.addCustomer(Customer(name = name, phone = phone, email = email))
+                name = ""
+                phone = ""
+                email = ""
+            }
+        }) {
+            Text("Add Customer")
+        }
+
+        LazyColumn {
+            items(customers) { customer ->
+                Text(
+                    text = "${customer.name} - ${customer.phone}",
+                    modifier = Modifier.clickable { /* TODO: Show details */ }
+                )
+            }
+        }
+    }
+}
+package com.example.pil_sales_automation.ui
+
+import androidx.compose.runtime.Composable
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.example.pil_sales_automation.ui.screen.CustomerListScreen
+import com.example.pil_sales_automation.ui.viewmodel.CustomerViewModel
+
+@Composable
+fun NavGraph(navController: NavHostController) {
+    NavHost(navController = navController, startDestination = "customer_list") {
+        composable("customer_list") {
+            val viewModel = hiltViewModel<CustomerViewModel>()
+            CustomerListScreen(viewModel)
+        }
+        // TODO: Add other destinations like Invoice, Reports
+    }
+}
+package com.example.pil_sales_automation
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.navigation.compose.rememberNavController
+import com.example.pil_sales_automation.ui.NavGraph
+import com.example.pil_sales_automation.ui.theme.PilSalesAutomationTheme
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            PilSalesAutomationTheme {
+                val navController = rememberNavController()
+                NavGraph(navController)
+            }
+        }
+    }
+}
+package com.example.pil_sales_automation.network
+
+import com.example.pil_sales_automation.data.model.Customer
+import retrofit2.http.GET
+import retrofit2.http.POST
+import retrofit2.http.Body
+
+interface ApiService {
+
+    @GET("customers")
+    suspend fun getCustomers(): List<Customer>
+
+    @POST("customers")
+    suspend fun addCustomer(@Body customer: Customer)
+}
+package com.example.pil_sales_automation.network
+
+import retrofit2.Retrofit
+import retrofit2.converter.moshi.MoshiConverterFactory
+
+object RetrofitInstance {
+    private const val BASE_URL = "https://api.yourserver.com/"
+
+    val api: ApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(MoshiConverterFactory.create())
+            .build()
+            .create(ApiService::class.java)
+    }
+}
+package com.example.pil_sales_automation.data.repository
+
+import com.example.pil_sales_automation.data.model.Customer
+import com.example.pil_sales_automation.network.ApiService
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class RemoteCustomerRepository @Inject constructor(
+    private val apiService: ApiService
+) {
+    suspend fun fetchCustomers(): List<Customer> = apiService.getCustomers()
+
+    suspend fun postCustomer(customer: Customer) = apiService.addCustomer(customer)
+}
+package com.example.pil_sales_automation.di
+
+import com.example.pil_sales_automation.network.ApiService
+import com.example.pil_sales_automation.network.RetrofitInstance
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+
+    @Provides
+    @Singleton
+    fun provideApiService(): ApiService = RetrofitInstance.api
+}
+package com.example.pil_sales_automation.data.model
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "invoices")
+data class Invoice(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val customerId: Int,
+    val date: Long,
+    val totalAmount: Double
+)
+package com.example.pil_sales_automation.data.db.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import com.example.pil_sales_automation.data.model.Invoice
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface InvoiceDao {
+    @Query("SELECT * FROM invoices")
+    fun getAllInvoices(): Flow<List<Invoice>>
+
+    @Insert
+    suspend fun insertInvoice(invoice: Invoice)
+}
+package com.example.pil_sales_automation.data.repository
+
+import com.example.pil_sales_automation.data.db.dao.InvoiceDao
+import com.example.pil_sales_automation.data.model.Invoice
+import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class InvoiceRepository @Inject constructor(
+    private val invoiceDao: InvoiceDao
+) {
+    fun getInvoices(): Flow<List<Invoice>> = invoiceDao.getAllInvoices()
+
+    suspend fun addInvoice(invoice: Invoice) = invoiceDao.insertInvoice(invoice)
+}
+package com.example.pil_sales_automation.di
+
+import android.content.Context
+import androidx.room.Room
+import com.example.pil_sales_automation.data.db.AppDatabase
+import com.example.pil_sales_automation.data.db.dao.CustomerDao
+import com.example.pil_sales_automation.data.db.dao.InvoiceDao
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object AppModule {
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext appContext: Context): AppDatabase {
+        return Room.databaseBuilder(
+            appContext,
+            AppDatabase::class.java,
+            "pil_sales_db"
+        ).build()
+    }
+
+    @Provides
+    fun provideCustomerDao(db: AppDatabase): CustomerDao {
+        return db.customerDao()
+    }
+
+    @Provides
+    fun provideInvoiceDao(db: AppDatabase): InvoiceDao {
+        return db.invoiceDao()
+    }
+}
+package com.example.pil_sales_automation.data.db
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import com.example.pil_sales_automation.data.db.dao.CustomerDao
+import com.example.pil_sales_automation.data.db.dao.InvoiceDao
+import com.example.pil_sales_automation.data.model.Customer
+import com.example.pil_sales_automation.data.model.Invoice
+
+@Database(entities = [Customer::class, Invoice::class], version = 1)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun customerDao(): CustomerDao
+    abstract fun invoiceDao(): InvoiceDao
+}
+package com.example.pil_sales_automation.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pil_sales_automation.data.model.Invoice
+import com.example.pil_sales_automation.data.repository.InvoiceRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class InvoiceViewModel @Inject constructor(
+    private val repository: InvoiceRepository
+) : ViewModel() {
+
+    private val _invoices = MutableStateFlow<List<Invoice>>(emptyList())
+    val invoices: StateFlow<List<Invoice>> = _invoices
+
+    init {
+        viewModelScope.launch {
+            repository.getInvoices().collect {
+                _invoices.value = it
+            }
+        }
+    }
+
+    fun addInvoice(invoice: Invoice) {
+        viewModelScope.launch {
+            repository.addInvoice(invoice)
+        }
+    }
+}
+package com.example.pil_sales_automation.ui.screen
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.example.pil_sales_automation.data.model.Invoice
+import com.example.pil_sales_automation.ui.viewmodel.InvoiceViewModel
+import java.text.SimpleDateFormat
+import java.util.*
+
+@Composable
+fun InvoiceListScreen(viewModel: InvoiceViewModel) {
+    val invoices = viewModel.invoices.collectAsState().value
+
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        items(invoices) { invoice ->
+            val dateFormatted = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(invoice.date))
+            Column {
+                Text("Invoice ID: ${invoice.id}")
+                Text("Customer ID: ${invoice.customerId}")
+                Text("Date: $dateFormatted")
+                Text("Total Amount: $${invoice.totalAmount}")
+            }
+        }
+    }
+}
+package com.example.pil_sales_automation.data.model
+
+data class Report(
+    val totalSales: Double,
+    val totalCustomers: Int,
+    val periodStart: Long,
+    val periodEnd: Long
+)
+package com.example.pil_sales_automation.data.repository
+
+import com.example.pil_sales_automation.data.db.dao.InvoiceDao
+import com.example.pil_sales_automation.data.db.dao.CustomerDao
+import com.example.pil_sales_automation.data.model.Report
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class ReportRepository @Inject constructor(
+    private val invoiceDao: InvoiceDao,
+    private val customerDao: CustomerDao
+) {
+
+    fun getReport(periodStart: Long, periodEnd: Long): Flow<Report> {
+        val salesFlow = invoiceDao.getAllInvoices().map { invoices ->
+            invoices.filter { it.date in periodStart..periodEnd }
+                .sumOf { it.totalAmount }
+        }
+        val customerFlow = customerDao.getAllCustomers().map { customers ->
+            customers.size
+        }
+        return salesFlow.combine(customerFlow) { sales, customers ->
+            Report(sales, customers, periodStart, periodEnd)
+        }
+    }
+}
+package com.example.pil_sales_automation.ui.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.pil_sales_automation.data.model.Report
+import com.example.pil_sales_automation.data.repository.ReportRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class ReportViewModel @Inject constructor(
+    private val repository: ReportRepository
+) : ViewModel() {
+
+    private val _report = MutableStateFlow<Report?>(null)
+    val report: StateFlow<Report?> = _report
+
+    fun loadReport(start: Long, end: Long) {
+        viewModelScope.launch {
+            repository.getReport(start, end).collect {
+                _report.value = it
+            }
+        }
+    }
+}
+package com.example.pil_sales_automation.ui.screen
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Modifier
+import com.example.pil_sales_automation.ui.viewmodel.ReportViewModel
+import java.text.SimpleDateFormat
+import java.util.*
+
+@Composable
+fun ReportScreen(viewModel: ReportViewModel) {
+    val report = viewModel.report.collectAsState().value
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        if (report != null) {
+            val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+            Text("Sales Report")
+            Text("Total Sales: $${report.totalSales}")
+            Text("Total Customers: ${report.totalCustomers}")
+            Text("Period: ${sdf.format(Date(report.periodStart))} - ${sdf.format(Date(report.periodEnd))}")
+        } else {
+            Text("Loading report...")
+        }
+    }
+}
+package com.example.pil_sales_automation.work
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import com.example.pil_sales_automation.data.repository.RemoteCustomerRepository
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedInject
+
+class SyncWorker @AssistedInject constructor(
+    @Assisted context: Context,
+    @Assisted workerParams: WorkerParameters,
+    private val remoteCustomerRepository: RemoteCustomerRepository
+) : CoroutineWorker(context, workerParams) {
+
+    override suspend fun doWork(): Result {
+        return try {
+            // Example sync operation: fetch customers from remote and update local db
+            val remoteCustomers = remoteCustomerRepository.fetchCustomers()
+            // TODO: Sync logic here (update local db accordingly)
+            Result.success()
+        } catch (e: Exception) {
+            Result.retry()
+        }
+    }
+}
+package com.example.pil_sales_automation.di
+
+import android.content.Context
+import androidx.work.WorkManager
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object WorkerModule {
+
+    @Provides
+    @Singleton
+    fun provideWorkManager(@ApplicationContext context: Context): WorkManager {
+        return WorkManager.getInstance(context)
+    }
+}
